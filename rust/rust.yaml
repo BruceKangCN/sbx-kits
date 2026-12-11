@@ -1,0 +1,42 @@
+schemaVersion: "3"
+kind: mixin
+displayName: Rust toolchain
+description: Official Rust toolchain at /usr/local/rustup and /usr/local/cargo.
+
+args:
+  version:
+    default: stable
+    buildArg: RUST_VERSION
+
+provides: ["rust@${{ kit.args.version }}"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - dhi.io
+          - deb.debian.org
+          - security.debian.org
+      runtime:
+        allow:
+          - rust-lang.org:443
+          - play.rust-lang.org:443
+          - static.rust-lang.org:443
+          - crates.io:443
+          - index.crates.io:443
+          - static.crates.io:443
+          - docs.rs:443
+          - github.com:443
+          - api.github.com:443
+          - raw.githubusercontent.com:443
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            apt-get update
+            apt-get install -y --no-install-recommends gcc libc6-dev mold
+            rm -rf /var/lib/apt/lists/*
+          user: "0"
+          description: Install a C toolchain and the mold linker
