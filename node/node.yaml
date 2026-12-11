@@ -1,0 +1,27 @@
+schemaVersion: "3"
+kind: mixin
+displayName: Node.js toolchain
+description: Official Node.js with npm and pnpm at /usr/local.
+
+args:
+  version:
+    default: "24.24.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: NODE_VERSION
+  pnpm:
+    default: "12.29.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: PNPM_VERSION
+
+provides: ["node@${{ kit.args.version }}", "pnpm@${{ kit.args.pnpm }}"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - registry.npmjs.org:443
+          - jsr.io:443
+          - npm.jsr.io:443
+          - github.com:443
+          - codeload.github.com:443
